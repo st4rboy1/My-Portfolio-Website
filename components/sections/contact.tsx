@@ -9,6 +9,7 @@ import { useState } from 'react'
 
 export function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [honeypot, setHoneypot] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -19,24 +20,25 @@ export function Contact() {
     setError('')
 
     try {
-      const res = await fetch('/api/send-email', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, company: honeypot }),
       })
-      
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error || 'Failed to send message')
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        setError(data?.error ?? 'Failed to send message. Please try again, or email me directly.')
+        return
       }
-      
+
       setSubmitted(true)
       setFormData({ name: '', email: '', message: '' })
       setTimeout(() => {
         setSubmitted(false)
       }, 5000)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send message. Please try again, or email me directly.')
+    } catch {
+      setError('Failed to send message. Please try again, or email me directly.')
     } finally {
       setLoading(false)
     }
@@ -92,6 +94,20 @@ export function Contact() {
               viewport={{ once: true }}
               aria-label="Contact form"
             >
+              {/* Honeypot: invisible to humans, screen readers, and tab order */}
+              <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                <label htmlFor="contact-company">Company</label>
+                <input
+                  type="text"
+                  id="contact-company"
+                  name="company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               <div>
                 <label htmlFor="contact-name" className="block text-sm font-medium mb-2">
                   Name
