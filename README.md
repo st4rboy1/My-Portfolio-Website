@@ -1,14 +1,14 @@
-# 👋 Hi, I'm Christian Kyle Masangcay
+#  Hi, I'm Christian Kyle Masangcay
 
 A full-stack developer and IT student building production-ready web applications with clean interfaces, modern performance, and strong operational practices.
 
 This portfolio showcases the systems, websites, and modules I’ve shipped — including solo-built production software, capstone team work, and frontend experiences.
 
-🌐 Live Website: https://ckmasangcay.vercel.app/
+ Live Website: https://ckmasangcay.vercel.app/
 
 ---
 
-## ✨ About This Portfolio
+##  About This Portfolio
 
 This site is built as a modern, scroll-friendly portfolio that highlights real work, technical ownership, and polished interactions.
 
@@ -22,7 +22,7 @@ It includes:
 
 ---
 
-## 🧩 Core Tech Stack
+##  Core Tech Stack
 
 ### Languages
 - PHP
@@ -60,7 +60,7 @@ It includes:
 
 ---
 
-## 🚀 Featured Projects
+##  Featured Projects
 
 ### Material Management System
 - Solo-built production system for Titan Collection and Credit Management Inc.
@@ -82,7 +82,7 @@ It includes:
 
 ---
 
-## 💼 Experience Highlights
+##  Experience Highlights
 
 ### Full Stack Developer Intern (Solo)
 - Titan Collection and Credit Management Inc.
