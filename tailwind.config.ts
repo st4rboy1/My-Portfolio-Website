@@ -12,12 +12,12 @@ const config: Config = {
   	extend: {
   		fontFamily: {
   			sans: [
-  				'var(--font-geist-sans)',
+  				'var(--font-plex-sans)',
   				'system-ui',
   				'sans-serif'
   			],
   			mono: [
-  				'var(--font-geist-mono)',
+  				'var(--font-plex-mono)',
   				'monospace'
   			]
   		},
@@ -55,6 +55,7 @@ const config: Config = {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			ok: 'hsl(var(--ok))',
   			chart: {
   				'1': 'hsl(var(--chart-1))',
   				'2': 'hsl(var(--chart-2))',

@@ -9,19 +9,19 @@ interface SectionHeadingProps {
 
 export function SectionHeading({ title, eyebrow, description, className }: SectionHeadingProps) {
   return (
-    <div className={cn('text-center mb-16 md:mb-20', className)}>
+    <div className={cn('mb-12 md:mb-16', className)}>
       {eyebrow && (
-        <p className="text-xs font-medium uppercase tracking-[0.35em] text-muted-foreground mb-4">
-          {eyebrow}
-        </p>
+        <div className="flex items-center gap-4 mb-5">
+          <p className="record-label text-primary shrink-0">{eyebrow}</p>
+          <div className="h-px flex-1 bg-border" aria-hidden="true" />
+        </div>
       )}
-      <h2 className="text-3xl md:text-5xl font-bold mb-4">{title}</h2>
+      <h2 className="font-mono text-2xl md:text-4xl font-semibold tracking-tight">{title}</h2>
       {description && (
-        <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+        <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed mt-3">
           {description}
         </p>
       )}
-      <div className="w-20 h-1 bg-primary mx-auto rounded-full mt-4" />
     </div>
   )
 }

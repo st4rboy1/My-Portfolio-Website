@@ -23,9 +23,9 @@ interface Project {
   image: string
   github: string
   live: string
-  badge?: string
+  meta?: string
+  status?: string
   isPartOfCapstone?: boolean
-  isFeatured?: boolean
 }
 
 const GITHUB_REPO = 'https://github.com/st4rboy1'
@@ -53,8 +53,8 @@ const projects: Project[] = [
     image: '/projects/material-management-system.jpg',
     github: GITHUB_REPO,
     live: '',
-    badge: 'Solo Internship Project',
-    isFeatured: true,
+    meta: 'Solo build · internship',
+    status: 'in production',
   },
   {
     title: 'Web-Based Enrollment System',
@@ -78,8 +78,8 @@ const projects: Project[] = [
     image: '/projects/enrollment-system.jpg',
     github: GITHUB_REPO,
     live: '',
-    badge: 'Capstone Project',
-    isFeatured: true,
+    meta: 'Team of 4 · capstone',
+    status: 'in production',
   },
   {
     title: 'TrustABro Website',
@@ -93,8 +93,8 @@ const projects: Project[] = [
     image: '/projects/trustabro-website.jpg',
     github: 'https://github.com/st4rboy1/TrustABro-Website',
     live: 'https://trust-a-bro-website.vercel.app/#how-it-works',
-    badge: 'Website Project',
-    isFeatured: true,
+    meta: 'Client website',
+    status: 'live',
   },
   {
     title: 'Digital Equity Website',
@@ -108,8 +108,8 @@ const projects: Project[] = [
     image: '/projects/digital-equity-website.jpg',
     github: 'https://github.com/st4rboy1/Digital-Equity-Website',
     live: 'https://digital-equity-two.vercel.app/',
-    badge: 'Website Project',
-    isFeatured: true,
+    meta: 'Client website',
+    status: 'live',
   },
 ]
 
@@ -130,7 +130,7 @@ const moduleProjects: Project[] = [
       'Comprehensive financial reporting dashboard',
     ],
     tags: ['Laravel 12', 'React 18', 'DomPDF', 'MySQL'],
-    image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=400&fit=crop&q=80',
+    image: '',
     github: GITHUB_REPO,
     live: '',
     isPartOfCapstone: true,
@@ -152,7 +152,7 @@ const moduleProjects: Project[] = [
       'Activity logging and audit trails',
     ],
     tags: ['Laravel 12', 'Spatie Permission', 'MySQL'],
-    image: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&h=400&fit=crop&q=80',
+    image: '',
     github: GITHUB_REPO,
     live: '',
     isPartOfCapstone: true,
@@ -173,7 +173,7 @@ const moduleProjects: Project[] = [
       'Secure file storage and retrieval',
     ],
     tags: ['React 18', 'Laravel 12', 'MySQL'],
-    image: 'https://images.unsplash.com/photo-1568992687947-868a62a9f521?w=600&h=400&fit=crop&q=80',
+    image: '',
     github: GITHUB_REPO,
     live: '',
     isPartOfCapstone: true,
@@ -194,7 +194,7 @@ const moduleProjects: Project[] = [
       'Queued delivery and notification history',
     ],
     tags: ['Laravel 12', 'Laravel Mail', 'Queue'],
-    image: 'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=600&h=400&fit=crop&q=80',
+    image: '',
     github: GITHUB_REPO,
     live: '',
     isPartOfCapstone: true,
@@ -206,153 +206,124 @@ export function Projects() {
   const [showModules, setShowModules] = useState(false)
 
   return (
-    <section id="projects" className="py-20 md:py-32 px-4 relative" style={{ scrollMarginTop: '80px' }}>
-      <div className="max-w-7xl mx-auto">
+    <section id="projects" className="py-20 md:py-28 px-4" style={{ scrollMarginTop: '80px' }}>
+      <div className="max-w-6xl mx-auto">
         <ScrollReveal>
           <SectionHeading
-            eyebrow="Selected Work"
-            title="Featured Projects"
-            description="A set of production systems and client work that show product thinking, execution depth, and polish."
+            eyebrow="Projects"
+            title="Shipped work"
+            description="Two production systems and two client websites."
           />
         </ScrollReveal>
 
         {/* Featured projects */}
-        {projects.map((project, index) => (
-          <ScrollReveal key={index} delay={0.1}>
-            <motion.div
-              onClick={() => setSelectedProject(project)}
-              className="group relative rounded-xl overflow-hidden glass-morphism hover:bg-white/20 transition-all duration-300 cursor-pointer mb-8 md:mb-12"
-              whileHover={{ y: -4 }}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-            >
-              {/* Featured badge */}
-              <div className="absolute top-4 left-4 z-20">
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
-                  {project.badge}
-                </span>
-              </div>
-
-              <div className="md:grid md:grid-cols-2 md:min-h-[340px]">
-                {/* Image */}
-                <div className="relative h-56 md:h-auto overflow-hidden">
-                  <Image
-                    src={project.image}
-                    alt={`${project.title} screenshot`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/30 hidden md:block" />
+        <div className="space-y-8 md:space-y-10 mb-10 md:mb-14">
+          {projects.map((project) => (
+            <ScrollReveal key={project.title} delay={0.05}>
+              <article
+                onClick={() => setSelectedProject(project)}
+                className="group rounded-lg border border-border bg-card overflow-hidden cursor-pointer transition-colors hover:border-primary/50"
+              >
+                {/* Metadata row */}
+                <div className="flex items-center justify-between px-5 md:px-6 py-2.5 border-b border-border flex-wrap gap-2">
+                  <span className="record-label text-muted-foreground">{project.meta}</span>
+                  <span className="font-mono text-xs flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-ok inline-block" aria-hidden="true" />
+                    <span className="text-ok">{project.status}</span>
+                  </span>
                 </div>
 
-                {/* Content */}
-                <div className="p-6 md:p-10 flex flex-col justify-center">
-                  <h3 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">{project.title}</h3>
-                  <p className="text-base text-muted-foreground mb-5 leading-relaxed">{project.description}</p>
+                <div className="md:grid md:grid-cols-2">
+                  <div className="relative h-56 md:h-auto md:min-h-[300px] overflow-hidden border-b md:border-b-0 md:border-r border-border">
+                    <Image
+                      src={project.image}
+                      alt={`${project.title} screenshot`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  </div>
 
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {project.tags.map((tag, tagIndex) => (
-                      <span key={tagIndex} className="px-3 py-1 rounded-full text-xs bg-white/10 text-primary font-medium">
-                        {tag}
+                  <div className="p-6 md:p-8 flex flex-col justify-center">
+                    <h3 className="font-mono text-xl md:text-2xl font-semibold mb-3 text-foreground">
+                      {project.title}
+                    </h3>
+                    <p className="text-base text-muted-foreground mb-5 leading-relaxed">{project.description}</p>
+
+                    <p className="font-mono text-xs text-muted-foreground leading-relaxed mb-6">
+                      {project.tags.join(' · ')}
+                    </p>
+
+                    <div className="flex gap-5 items-center">
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        aria-label={`View ${project.title} source code on GitHub`}
+                        className="focus-ring inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline underline-offset-4"
+                      >
+                        <Github className="w-4 h-4" />
+                        View code
+                      </a>
+                      <span className="font-mono text-sm text-muted-foreground flex items-center gap-1 group-hover:text-foreground transition-colors">
+                        Full details
+                        <ChevronRight className="w-4 h-4" />
                       </span>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-4 items-center">
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`View ${project.title} source code on GitHub`}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-                    >
-                      <Github className="w-4 h-4" />
-                      View Code
-                    </a>
-                    <span className="text-sm text-muted-foreground flex items-center gap-1">
-                      <ChevronRight className="w-4 h-4" />
-                      Click to see full details
-                    </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-          </ScrollReveal>
-        ))}
+              </article>
+            </ScrollReveal>
+          ))}
+        </div>
 
         {/* Capstone sub-modules */}
-        <ScrollReveal delay={0.2}>
-          <div className="border border-white/10 rounded-xl p-6 md:p-8 glass-morphism">
-            <div className="flex items-start justify-between flex-wrap gap-4 mb-2">
+        <ScrollReveal delay={0.1}>
+          <div className="rounded-lg border border-border bg-card p-6 md:p-8">
+            <div className="flex items-start justify-between flex-wrap gap-4 mb-3">
               <div>
-                <h3 className="text-lg md:text-xl font-bold text-foreground">Enrollment System Sub-Modules</h3>
+                <h3 className="font-mono text-lg font-semibold text-foreground">Enrollment system sub-modules</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Individual modules built within the enrollment system above — each a significant piece of engineering on its own.
+                  Modules I built inside the enrollment system above — each a significant piece of engineering on its own.
                 </p>
               </div>
-              <motion.button
+              <button
+                type="button"
                 onClick={() => setShowModules(!showModules)}
-                className="text-sm font-medium text-primary hover:text-primary/80 transition-colors flex items-center gap-1 flex-shrink-0"
-                whileTap={{ scale: 0.95 }}
+                className="focus-ring font-mono text-sm text-primary hover:underline underline-offset-4 flex items-center gap-1 flex-shrink-0"
                 aria-expanded={showModules}
               >
                 {showModules ? 'Hide modules' : 'Show modules'}
                 <ChevronRight className={`w-4 h-4 transition-transform ${showModules ? 'rotate-90' : ''}`} />
-              </motion.button>
+              </button>
             </div>
 
-            <div className="flex flex-wrap gap-2 mb-4">
-              {moduleProjects.map((m) => (
-                <span key={m.title} className="px-3 py-1 rounded-full text-xs bg-white/5 text-muted-foreground border border-white/10">
-                  {m.title}
-                </span>
-              ))}
-            </div>
+            <p className="font-mono text-xs text-muted-foreground">
+              {moduleProjects.map((m) => m.title).join(' · ')}
+            </p>
 
             {showModules && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.25 }}
                 className="grid md:grid-cols-2 gap-4 mt-6"
               >
-                {moduleProjects.map((project, index) => (
-                  <motion.div
-                    key={index}
+                {moduleProjects.map((project) => (
+                  <button
+                    type="button"
+                    key={project.title}
                     onClick={() => setSelectedProject(project)}
-                    className="group relative rounded-lg overflow-hidden bg-white/5 hover:bg-white/10 transition-all duration-300 cursor-pointer border border-white/10"
-                    whileHover={{ y: -4 }}
+                    className="focus-ring text-left rounded-lg border border-border bg-background p-5 transition-colors hover:border-primary/50"
                   >
-                    <div className="relative h-40 overflow-hidden">
-                      <img
-                        src={project.image}
-                        alt=""
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        aria-hidden="true"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                      <span className="absolute bottom-3 left-3 text-xs font-medium text-white/60 border border-white/20 rounded px-2 py-0.5 bg-black/30">
-                        Part of Capstone
-                      </span>
+                    <div className="flex items-center justify-between gap-3 mb-2.5">
+                      <h4 className="font-mono text-base font-semibold text-foreground">{project.title}</h4>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
                     </div>
-
-                    <div className="p-5">
-                      <h4 className="text-base font-bold mb-1.5 text-foreground">{project.title}</h4>
-                      <p className="text-sm text-muted-foreground mb-3 leading-relaxed">{project.description}</p>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.tags.map((tag, tagIndex) => (
-                          <span key={tagIndex} className="px-2.5 py-0.5 rounded-full text-xs bg-white/10 text-primary font-medium">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
+                    <p className="text-sm text-muted-foreground mb-3 leading-relaxed">{project.description}</p>
+                    <p className="font-mono text-xs text-muted-foreground">{project.tags.join(' · ')}</p>
+                  </button>
                 ))}
               </motion.div>
             )}
@@ -366,49 +337,45 @@ export function Projects() {
           {selectedProject && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-2xl md:text-3xl font-bold">{selectedProject.title}</DialogTitle>
+                <DialogTitle className="font-mono text-2xl font-semibold">{selectedProject.title}</DialogTitle>
                 {selectedProject.isPartOfCapstone && (
                   <p className="text-sm text-muted-foreground">Part of the Web-Based Enrollment System capstone</p>
                 )}
               </DialogHeader>
 
               <div className="space-y-6">
-                {/* Project Image */}
-                <div className="rounded-lg overflow-hidden h-64 relative">
-                  <Image
-                    src={selectedProject.image}
-                    alt={`${selectedProject.title} screenshot`}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
+                {selectedProject.image && (
+                  <div className="rounded-lg overflow-hidden h-64 relative border border-border">
+                    <Image
+                      src={selectedProject.image}
+                      alt={`${selectedProject.title} screenshot`}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                )}
 
-                {/* Overview */}
                 <div className="space-y-2">
-                  <h3 className="text-lg font-semibold">Overview</h3>
+                  <h3 className="record-label text-primary">Overview</h3>
                   <p className="text-muted-foreground leading-relaxed">
                     {selectedProject.fullDescription || selectedProject.description}
                   </p>
                 </div>
 
-                {/* My Role */}
                 {selectedProject.myRole && (
-                  <div className="p-4 rounded-lg bg-primary/5 border border-primary/15">
-                    <h3 className="text-sm font-semibold text-primary mb-1">My Contribution</h3>
+                  <div className="p-4 rounded-lg border border-border bg-card">
+                    <h3 className="record-label text-primary mb-2">My contribution</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{selectedProject.myRole}</p>
                   </div>
                 )}
 
-                {/* Features */}
                 {selectedProject.features && selectedProject.features.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="text-lg font-semibold">Key Features</h3>
+                    <h3 className="record-label text-primary">Key features</h3>
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {selectedProject.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-start gap-3">
-                          <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <div className="w-2 h-2 rounded-full bg-primary" />
-                          </div>
+                        <li key={idx} className="flex items-baseline gap-2.5">
+                          <span className="text-ok font-mono text-sm shrink-0" aria-hidden="true">✓</span>
                           <span className="text-sm text-muted-foreground">{feature}</span>
                         </li>
                       ))}
@@ -416,53 +383,39 @@ export function Projects() {
                   </div>
                 )}
 
-                {/* Technologies */}
-                <div className="space-y-3">
-                  <h3 className="text-lg font-semibold">Technologies</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProject.tags.map((tag, idx) => (
-                      <span
-                        key={idx}
-                        className="px-4 py-1.5 rounded-lg bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                <div className="space-y-2">
+                  <h3 className="record-label text-primary">Technologies</h3>
+                  <p className="font-mono text-sm text-muted-foreground leading-relaxed">
+                    {selectedProject.tags.join(' · ')}
+                  </p>
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex gap-4 pt-2">
-                  <motion.a
+                <div className="flex gap-3 pt-2 flex-wrap">
+                  <a
                     href={selectedProject.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`View ${selectedProject.title} on GitHub`}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-mono text-sm font-medium"
                   >
-                    <Github className="w-5 h-5" />
-                    View Code on GitHub
-                  </motion.a>
+                    <Github className="w-4 h-4" />
+                    View code on GitHub
+                  </a>
                   {selectedProject.live ? (
-                    <motion.a
+                    <a
                       href={selectedProject.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Open live demo of ${selectedProject.title}`}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-primary text-primary hover:bg-primary/10 transition-colors font-medium"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                      aria-label={`Open live site for ${selectedProject.title}`}
+                      className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground hover:border-primary/60 hover:text-primary transition-colors font-mono text-sm font-medium"
                     >
-                      <ExternalLink className="w-5 h-5" />
-                      Live Demo
-                    </motion.a>
+                      <ExternalLink className="w-4 h-4" />
+                      Open live site
+                    </a>
                   ) : (
-                    <div className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/10 text-sm font-medium text-muted-foreground bg-white/5">
-                      <ExternalLink className="w-5 h-5" />
-                      Live demo unavailable
-                    </div>
+                    <p className="inline-flex items-center gap-2 px-5 py-2.5 font-mono text-sm text-muted-foreground">
+                      Internal system — no public demo
+                    </p>
                   )}
                 </div>
               </div>
