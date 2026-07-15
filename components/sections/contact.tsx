@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react'
 
 export function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [honeypot, setHoneypot] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -29,6 +30,15 @@ export function Contact() {
     e.preventDefault()
     setLoading(true)
     setError('')
+
+    // Bots that auto-fill every field get a fake success and no email is sent
+    if (honeypot) {
+      setSubmitted(true)
+      setLoading(false)
+      setFormData({ name: '', email: '', message: '' })
+      setTimeout(() => setSubmitted(false), 5000)
+      return
+    }
 
     if (!emailjsConfigured || !emailjsServiceId || !emailjsTemplateId) {
       setError('Contact form is not configured yet. Please email me directly or set the EmailJS environment variables.')
@@ -109,6 +119,20 @@ export function Contact() {
               viewport={{ once: true }}
               aria-label="Contact form"
             >
+              {/* Honeypot: invisible to humans, screen readers, and tab order */}
+              <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                <label htmlFor="contact-company">Company</label>
+                <input
+                  type="text"
+                  id="contact-company"
+                  name="company"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               <div>
                 <label htmlFor="contact-name" className="block text-sm font-medium mb-2">
                   Name
