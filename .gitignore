@@ -18,3 +18,6 @@ node_modules/
 coverage/
 *.lcov
 .nyc_output/
+
+# TypeScript build cache
+*.tsbuildinfo
