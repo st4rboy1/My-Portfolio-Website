@@ -42,11 +42,16 @@ It includes:
 - Redis
 
 ### Frontend
+- Next.js 16 (App Router)
 - React 18/19
+- Framer Motion
 - Tailwind CSS
 - shadcn/ui
 - Radix UI
 - Recharts
+
+### Deployment
+- Vercel
 
 ### DevOps & Tools
 - Docker
