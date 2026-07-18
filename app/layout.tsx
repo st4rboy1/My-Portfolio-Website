@@ -2,6 +2,7 @@ import React from "react"
 import type { Metadata, Viewport } from 'next'
 import { IBM_Plex_Sans, IBM_Plex_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
+import { ThemeFavicon } from '@/components/theme-favicon'
 
 import './globals.css'
 
@@ -94,6 +95,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <ThemeFavicon />
           {children}
         </ThemeProvider>
       </body>
