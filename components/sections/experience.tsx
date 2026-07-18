@@ -2,8 +2,6 @@
 
 import { ScrollReveal } from '@/components/animations/scroll-reveal'
 import { SectionHeading } from '@/components/section-heading'
-import { motion } from 'framer-motion'
-import { Briefcase } from 'lucide-react'
 
 interface ExperienceItem {
   title: string
@@ -54,86 +52,43 @@ const experiences: ExperienceItem[] = [
 
 export function Experience() {
   return (
-    <section id="experience" className="py-20 md:py-32 px-4 relative" style={{ scrollMarginTop: '80px' }}>
+    <section id="experience" className="py-20 md:py-28 px-4" style={{ scrollMarginTop: '80px' }}>
       <div className="max-w-6xl mx-auto">
         <ScrollReveal>
-          <SectionHeading
-            eyebrow="Experience"
-            title="Experience"
-            description="A delivery history that shows ownership, scope, and shipping discipline across real projects."
-          />
+          <SectionHeading eyebrow="Experience" title="Delivery history" />
         </ScrollReveal>
 
-        {/* Timeline */}
-        <div className="relative">
-          {/* Timeline line */}
-          <div className="absolute left-6 top-0 bottom-0 w-px bg-white/10 hidden md:block" aria-hidden="true" />
+        <div className="border-t border-border">
+          {experiences.map((exp, index) => (
+            <ScrollReveal key={index} delay={index * 0.05}>
+              <article className="grid md:grid-cols-[200px_1fr] gap-4 md:gap-10 py-10 border-b border-border">
+                <div>
+                  <p className="font-mono text-sm text-muted-foreground">{exp.period}</p>
+                  {exp.current && (
+                    <p className="font-mono text-xs text-primary mt-1.5 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" aria-hidden="true" />
+                      current
+                    </p>
+                  )}
+                </div>
 
-          <div className="space-y-8">
-            {experiences.map((exp, index) => (
-              <ScrollReveal key={index} delay={index * 0.1}>
-                <motion.div
-                  className="flex gap-6"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  {/* Timeline dot */}
-                  <div className="hidden md:flex flex-col items-center flex-shrink-0">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center border-2 z-10 ${
-                      exp.current
-                        ? 'bg-primary/20 border-primary text-primary'
-                        : 'bg-white/10 border-white/20 text-muted-foreground'
-                    }`}>
-                      <Briefcase className="w-5 h-5" />
-                    </div>
-                  </div>
+                <div>
+                  <h3 className="font-mono text-lg md:text-xl font-semibold text-foreground">{exp.title}</h3>
+                  <p className="text-sm text-primary mt-1 mb-4">{exp.company}</p>
 
-                  {/* Card */}
-                  <motion.div
-                    className="flex-1 p-6 md:p-8 rounded-lg glass-morphism hover:bg-white/15 transition-all duration-300"
-                    whileHover={{ y: -3 }}
-                  >
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4 gap-3">
-                      <div>
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <h3 className="text-xl md:text-2xl font-bold text-foreground">{exp.title}</h3>
-                          {exp.current && (
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/15 text-primary border border-primary/25">
-                              Current
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-primary font-semibold mt-1">{exp.company}</p>
-                      </div>
-                      <span className="text-sm text-muted-foreground whitespace-nowrap font-medium px-3 py-1.5 rounded-lg bg-white/5 self-start">
-                        {exp.period}
-                      </span>
-                    </div>
+                  <ul className="space-y-2 text-base text-muted-foreground leading-relaxed mb-5 list-disc pl-5">
+                    {exp.highlights.map((highlight, highlightIndex) => (
+                      <li key={highlightIndex}>{highlight}</li>
+                    ))}
+                  </ul>
 
-                    <ul className="space-y-2 text-base text-muted-foreground leading-relaxed mb-5 list-disc pl-5">
-                      {exp.highlights.map((highlight, highlightIndex) => (
-                        <li key={highlightIndex}>{highlight}</li>
-                      ))}
-                    </ul>
-
-                    <div className="flex flex-wrap gap-2">
-                      {exp.skills.map((skill, skillIndex) => (
-                        <motion.span
-                          key={skillIndex}
-                          className="px-3 py-1 rounded-full text-xs md:text-sm bg-white/10 text-primary font-medium"
-                          whileHover={{ scale: 1.1 }}
-                        >
-                          {skill}
-                        </motion.span>
-                      ))}
-                    </div>
-                  </motion.div>
-                </motion.div>
-              </ScrollReveal>
-            ))}
-          </div>
+                  <p className="font-mono text-xs text-muted-foreground leading-relaxed">
+                    {exp.skills.join(' · ')}
+                  </p>
+                </div>
+              </article>
+            </ScrollReveal>
+          ))}
         </div>
       </div>
     </section>

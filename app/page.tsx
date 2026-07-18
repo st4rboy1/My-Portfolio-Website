@@ -14,36 +14,30 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState('about')
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        let nextSection = ''
-        let highestRatio = 0
+    // The active section is the last one whose top has scrolled past a line
+    // 30% down the viewport. Intersection ratios don't work here: sections
+    // are taller than the viewport, so ratio thresholds never fire.
+    const handleScroll = () => {
+      const line = window.innerHeight * 0.3
+      let current = sectionIds[0]
 
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= highestRatio) {
-            highestRatio = entry.intersectionRatio
-            nextSection = entry.target.id
-          }
+      for (const sectionId of sectionIds) {
+        const element = document.getElementById(sectionId)
+        if (element && element.getBoundingClientRect().top <= line) {
+          current = sectionId
         }
-
-        if (nextSection) {
-          setActiveSection(nextSection)
-        }
-      },
-      {
-        threshold: [0.2, 0.35, 0.5, 0.65],
-        rootMargin: '-20% 0px -50% 0px',
       }
-    )
 
-    for (const sectionId of sectionIds) {
-      const element = document.getElementById(sectionId)
-      if (element) {
-        observer.observe(element)
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) {
+        current = sectionIds[sectionIds.length - 1]
       }
+
+      setActiveSection(current)
     }
 
-    return () => observer.disconnect()
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   const currentYear = new Date().getFullYear()
@@ -58,9 +52,10 @@ export default function Home() {
       <Contact />
 
       {/* Footer */}
-      <footer className="py-8 px-4 border-t border-white/10">
-        <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">
-          <p>© {currentYear} ckmasangcay. All rights reserved.</p>
+      <footer className="py-8 px-4 border-t border-border">
+        <div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-2 font-mono text-xs text-muted-foreground">
+          <p>© {currentYear} Christian Kyle Masangcay</p>
+          <p>Metro Manila · GMT+8</p>
         </div>
       </footer>
     </main>

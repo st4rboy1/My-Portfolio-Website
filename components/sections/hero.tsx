@@ -1,136 +1,141 @@
 'use client'
 
-import { TypingEffect } from '@/components/animations/typing-effect'
-import { motion } from 'framer-motion'
-import { ArrowDown, Download, FileText } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Download } from 'lucide-react'
+
+const verificationLines = [
+  { kind: 'check' as const, text: '2 systems running in production' },
+  { kind: 'check' as const, text: '109/109 automated tests passing' },
+  { kind: 'check' as const, text: '40+ REST endpoints — solo build' },
+  { kind: 'check' as const, text: '1,575+ commits — team capstone' },
+  { kind: 'status' as const, text: 'open to full-time & remote roles' },
+]
 
 export function Hero() {
+  const shouldReduceMotion = useReducedMotion()
+
   const scrollToSection = (id: string) => {
     const section = document.getElementById(id)
     section?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const proofPoints = [
-    { value: '2', label: 'Production systems shipped' },
-    { value: '109', label: 'Automated tests across layers' },
-    { value: '40+', label: 'REST endpoints built' },
-  ]
+  // Reduced motion must only change timing, never rendered styles:
+  // branching on it in `initial`/variant states makes the SSR HTML
+  // differ from the client render and breaks hydration.
+  const container = {
+    hidden: {},
+    visible: {
+      transition: shouldReduceMotion
+        ? { staggerChildren: 0, delayChildren: 0 }
+        : { staggerChildren: 0.45, delayChildren: 0.8 },
+    },
+  }
+
+  const line = {
+    hidden: { opacity: 0, y: 4 },
+    visible: { opacity: 1, y: 0, transition: { duration: shouldReduceMotion ? 0 : 0.25 } },
+  }
+
+  const fadeUp = (delay: number) => ({
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    transition: shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay },
+  })
 
   return (
-    <section className="min-h-screen flex items-center justify-center px-4 pt-20 md:pt-0 relative overflow-hidden">
-      {/* Animated background gradient */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob" />
-        <div className="absolute top-40 right-10 w-72 h-72 bg-cyan-500/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000" />
-        <div className="absolute -bottom-8 left-20 w-72 h-72 bg-purple-500/20 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000" />
-      </div>
+    <section className="min-h-[92vh] flex items-center px-4 pt-28 pb-16 md:pt-20">
+      <div className="max-w-6xl mx-auto w-full grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-16 items-center">
+        {/* Identity */}
+        <div>
+          <motion.p {...fadeUp(0)} className="record-label text-primary mb-6">
+            Full-Stack Developer · Metro Manila
+          </motion.p>
 
-      <div className="max-w-4xl mx-auto text-center z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-4"
-        >
-          <span className="inline-block px-4 py-1.5 rounded-full text-sm font-medium bg-primary/10 text-primary border border-primary/20">
-            Available for Full-Time & Remote Roles
-          </span>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-4xl md:text-6xl lg:text-7xl font-bold mb-4 md:mb-6 leading-tight"
-        >
-          Hi, I&apos;m <span className="gradient-text">Christian Kyle Masangcay</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-lg md:text-2xl text-muted-foreground mb-4 leading-relaxed"
-        >
-          <TypingEffect words={['Full Stack Developer', 'Node.js & React Specialist', 'Laravel & TypeScript Dev', 'DevOps & CI/CD Advocate']} speed={60} />
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-base md:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed"
-        >
-          Full-stack developer with two production systems — a solo-built Material Management System
-          (Node.js/Express, React, PostgreSQL) and a team-built enrollment system with 1,575+ commits.
-          Proficient in CI/CD, Docker, and multi-layer automated testing.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 max-w-3xl mx-auto mb-8"
-        >
-          {proofPoints.map((point) => (
-            <div key={point.label} className="rounded-xl border border-white/10 bg-white/5 px-4 py-4 text-center backdrop-blur-sm">
-              <div className="text-2xl md:text-3xl font-bold text-primary leading-none">{point.value}</div>
-              <p className="text-xs md:text-sm text-muted-foreground mt-2 leading-relaxed">{point.label}</p>
-            </div>
-          ))}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-5"
-        >
-          <motion.button
-            onClick={() => {
-              const contactSection = document.getElementById('contact')
-              contactSection?.scrollIntoView({ behavior: 'smooth' })
-            }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-8 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors shadow-lg shadow-black/10"
+          <motion.h1
+            {...fadeUp(0.1)}
+            className="font-mono text-4xl md:text-6xl font-semibold tracking-tight leading-[1.05] mb-6"
           >
-            Get In Touch
-          </motion.button>
+            Christian Kyle
+            <br />
+            Masangcay<span className="text-primary">.</span>
+          </motion.h1>
 
-          <motion.button
-            onClick={() => scrollToSection('projects')}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-8 py-3 rounded-lg border border-primary/40 text-foreground font-semibold hover:bg-white/10 transition-colors"
+          <motion.p
+            {...fadeUp(0.2)}
+            className="text-base md:text-lg text-muted-foreground max-w-xl leading-relaxed mb-10"
           >
-            <ArrowDown className="w-4 h-4 rotate-[-90deg]" />
-            View Projects
-          </motion.button>
+            I build web systems and keep them running in production: two
+            deployed systems, one built solo end to end, both shipped with
+            CI/CD pipelines, security scanning, and multi-layer test suites.
+          </motion.p>
 
-          <motion.a
-            href="/resume.pdf"
-            download="Christian-Kyle-Masangcay-Resume.pdf"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center gap-2 px-8 py-3 rounded-lg border border-white/10 text-foreground font-semibold hover:bg-white/10 transition-colors"
+          <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <button
+              type="button"
+              onClick={() => scrollToSection('projects')}
+              className="focus-ring px-6 py-3 rounded-lg bg-primary text-primary-foreground font-mono text-sm font-medium hover:bg-primary/90 transition-colors"
+            >
+              View the work
+            </button>
+            <a
+              href="/resume.pdf"
+              download="Christian-Kyle-Masangcay-Resume.pdf"
+              className="focus-ring inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border font-mono text-sm font-medium hover:border-primary/60 hover:text-primary transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              Download CV
+            </a>
+            <button
+              type="button"
+              onClick={() => scrollToSection('contact')}
+              className="focus-ring py-3 rounded-lg font-mono text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
+              Get in touch
+            </button>
+          </motion.div>
+        </div>
+
+        {/* Verification run */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay: 0.5 }}
+          className="rounded-lg border border-border bg-card"
+          aria-label="Portfolio highlights, presented as a passing verification run"
+        >
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
+            <span className="font-mono text-xs text-muted-foreground">ck@manila · verification</span>
+            <span className="font-mono text-xs text-muted-foreground">gmt+8</span>
+          </div>
+
+          <motion.ul
+            variants={container}
+            initial="hidden"
+            animate="visible"
+            className="p-4 md:p-5 space-y-2.5 font-mono text-sm"
           >
-            <Download className="w-4 h-4" />
-            Download CV
-          </motion.a>
+            {verificationLines.map((entry) => (
+              <motion.li key={entry.text} variants={line} className="flex items-baseline gap-2.5">
+                {entry.kind === 'check' && (
+                  <>
+                    <span className="text-ok shrink-0" aria-hidden="true">✓</span>
+                    <span className="text-foreground/90">{entry.text}</span>
+                  </>
+                )}
+                {entry.kind === 'status' && (
+                  <>
+                    <span
+                      className="w-2 h-2 rounded-full bg-primary shrink-0 self-center animate-pulse motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                    <span className="text-primary">{entry.text}</span>
+                  </>
+                )}
+              </motion.li>
+            ))}
+          </motion.ul>
         </motion.div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.button
-        onClick={() => scrollToSection('about')}
-        aria-label="Scroll to About section"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-muted-foreground hover:text-foreground transition-colors"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
-      >
-        <ArrowDown className="w-6 h-6 md:w-8 md:h-8" />
-      </motion.button>
     </section>
   )
 }

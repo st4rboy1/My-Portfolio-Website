@@ -3,8 +3,7 @@
 import React from "react"
 import { ScrollReveal } from '@/components/animations/scroll-reveal'
 import { SectionHeading } from '@/components/section-heading'
-import { motion } from 'framer-motion'
-import { Mail, Github, Linkedin, Twitter, MapPin, Clock } from 'lucide-react'
+import { Mail, Github, Linkedin, Twitter, MapPin } from 'lucide-react'
 import { useState } from 'react'
 
 export function Contact() {
@@ -44,27 +43,30 @@ export function Contact() {
     }
   }
 
+  const inputClasses =
+    'w-full px-4 py-3 rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors'
+
   const socialLinks = [
     {
-      icon: <Mail className="w-5 h-5" />,
+      icon: <Mail className="w-4 h-4" />,
       label: 'Email',
       sublabel: 'masangcaykyle11@gmail.com',
       href: 'mailto:masangcaykyle11@gmail.com',
     },
     {
-      icon: <Github className="w-5 h-5" />,
+      icon: <Github className="w-4 h-4" />,
       label: 'GitHub',
       sublabel: 'github.com/st4rboy1',
       href: 'https://github.com/st4rboy1',
     },
     {
-      icon: <Linkedin className="w-5 h-5" />,
+      icon: <Linkedin className="w-4 h-4" />,
       label: 'LinkedIn',
       sublabel: 'in/kyle-masangcay',
       href: 'https://www.linkedin.com/in/kyle-masangcay-12a9923a7/',
     },
     {
-      icon: <Twitter className="w-5 h-5" />,
+      icon: <Twitter className="w-4 h-4" />,
       label: 'X / Twitter',
       sublabel: '@kaayl_x',
       href: 'https://x.com/kaayl_x',
@@ -72,28 +74,20 @@ export function Contact() {
   ]
 
   return (
-    <section id="contact" className="py-20 md:py-32 px-4 relative" style={{ scrollMarginTop: '80px' }}>
-      <div className="max-w-4xl mx-auto">
+    <section id="contact" className="py-20 md:py-28 px-4" style={{ scrollMarginTop: '80px' }}>
+      <div className="max-w-6xl mx-auto">
         <ScrollReveal>
           <SectionHeading
             eyebrow="Contact"
-            title="Let&apos;s Work Together"
-            description="Open to junior roles, freelance discussions, and collaboration on practical products."
+            title="Get in touch"
+            description="Open to full-time junior roles, freelance work, and collaboration."
           />
         </ScrollReveal>
 
-        <div className="grid md:grid-cols-2 gap-12">
+        <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
           {/* Contact Form */}
           <ScrollReveal delay={0.1}>
-            <motion.form
-              onSubmit={handleSubmit}
-              className="space-y-5"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-              aria-label="Contact form"
-            >
+            <form onSubmit={handleSubmit} className="space-y-5" aria-label="Contact form">
               {/* Honeypot: invisible to humans, screen readers, and tab order */}
               <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
                 <label htmlFor="contact-company">Company</label>
@@ -109,7 +103,7 @@ export function Contact() {
               </div>
 
               <div>
-                <label htmlFor="contact-name" className="block text-sm font-medium mb-2">
+                <label htmlFor="contact-name" className="record-label block mb-2 text-muted-foreground">
                   Name
                 </label>
                 <input
@@ -120,13 +114,13 @@ export function Contact() {
                   autoComplete="name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+                  className={inputClasses}
                   placeholder="Your name"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-sm font-medium mb-2">
+                <label htmlFor="contact-email" className="record-label block mb-2 text-muted-foreground">
                   Email
                 </label>
                 <input
@@ -137,13 +131,13 @@ export function Contact() {
                   autoComplete="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all"
+                  className={inputClasses}
                   placeholder="your@email.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-sm font-medium mb-2">
+                <label htmlFor="contact-message" className="record-label block mb-2 text-muted-foreground">
                   Message
                 </label>
                 <textarea
@@ -153,98 +147,77 @@ export function Contact() {
                   rows={5}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none"
+                  className={`${inputClasses} resize-none`}
                   placeholder="Tell me about the opportunity or project..."
                 />
               </div>
 
-              <motion.button
+              <button
                 type="submit"
                 disabled={loading || submitted}
-                whileHover={{ scale: !loading && !submitted ? 1.02 : 1 }}
-                whileTap={{ scale: !loading && !submitted ? 0.98 : 1 }}
-                className="w-full px-6 py-3 rounded-lg bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="focus-ring w-full px-6 py-3 rounded-lg bg-primary text-primary-foreground font-mono text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {loading ? 'Sending…' : submitted ? '✓ Message sent!' : 'Send Message'}
-              </motion.button>
+                {loading ? 'Sending…' : submitted ? '✓ Message sent' : 'Send message'}
+              </button>
 
               {error && (
-                <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm" role="alert">
+                <div className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-sm" role="alert">
                   {error}
                 </div>
               )}
 
               {submitted && (
-                <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-sm" role="status">
+                <div className="p-4 rounded-lg border border-ok/40 bg-ok/10 text-ok text-sm" role="status">
                   Thanks for reaching out! I&apos;ll get back to you within 24–48 hours.
                 </div>
               )}
-            </motion.form>
+            </form>
           </ScrollReveal>
 
-          {/* Social Links & Info */}
+          {/* Status & links */}
           <ScrollReveal delay={0.2}>
-            <motion.div
-              className="space-y-6"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              viewport={{ once: true }}
-            >
-              <div>
-                <h3 className="text-xl md:text-2xl font-bold mb-3">Get In Touch</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  I&apos;m actively looking for full-time junior developer opportunities. Whether you have a role, a project, or just want to connect — feel free to reach out.
-                </p>
-              </div>
-
-              {/* Availability */}
-              <div className="p-4 rounded-lg bg-primary/8 border border-primary/20 flex items-start gap-3">
-                <Clock className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-semibold text-primary">Currently available</p>
-                  <p className="text-sm text-muted-foreground mt-0.5">
-                    Open to full-time roles · Usually responds within 24–48 hours
+            <div className="space-y-8">
+              <div className="rounded-lg border border-border bg-card">
+                <div className="px-5 py-3 border-b border-border">
+                  <span className="record-label text-primary">Status</span>
+                </div>
+                <div className="p-5 space-y-4 font-mono text-sm">
+                  <p className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-ok inline-block" aria-hidden="true" />
+                    <span className="text-foreground/90">Available for full-time roles</span>
                   </p>
+                  <p className="flex items-center gap-2.5 text-muted-foreground">
+                    <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Metro Manila, Philippines (GMT+8) · remote or on-site
+                  </p>
+                  <p className="text-muted-foreground">Usually responds within 24–48 hours</p>
                 </div>
               </div>
 
-              {/* Location */}
-              <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium">Metro Manila, Philippines</p>
-                  <p className="text-xs text-muted-foreground">Open to remote and on-site opportunities</p>
-                </div>
-              </div>
-
-              {/* Social links */}
-              <div className="space-y-2.5">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest">Connect</p>
-                <div className="flex flex-col gap-2">
-                  {socialLinks.map((social, index) => (
-                    <motion.a
-                      key={index}
+              <div>
+                <p className="record-label text-muted-foreground mb-4">Connect</p>
+                <div className="border-t border-border">
+                  {socialLinks.map((social) => (
+                    <a
+                      key={social.label}
                       href={social.href}
                       target={social.href.startsWith('mailto') ? undefined : '_blank'}
                       rel={social.href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
                       aria-label={`${social.label}: ${social.sublabel}`}
-                      className="flex items-center gap-3 p-3 rounded-lg glass-morphism text-foreground hover:text-primary hover:bg-white/20 transition-all group"
-                      whileHover={{ x: 4 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="focus-ring flex items-center justify-between gap-3 py-3.5 border-b border-border text-foreground hover:text-primary transition-colors group"
                     >
-                      <span className="text-muted-foreground group-hover:text-primary transition-colors">
-                        {social.icon}
+                      <span className="flex items-center gap-3">
+                        <span className="text-muted-foreground group-hover:text-primary transition-colors">
+                          {social.icon}
+                        </span>
+                        <span className="font-mono text-sm font-medium">{social.label}</span>
                       </span>
-                      <div>
-                        <p className="text-sm font-medium leading-none">{social.label}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{social.sublabel}</p>
-                      </div>
-                    </motion.a>
+                      <span className="font-mono text-xs text-muted-foreground">{social.sublabel}</span>
+                    </a>
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           </ScrollReveal>
         </div>
       </div>
