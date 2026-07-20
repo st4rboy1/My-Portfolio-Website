@@ -5,25 +5,25 @@ import { Mail, Github, Linkedin, Twitter, MapPin } from 'lucide-react'
 
 const socialLinks = [
   {
-    icon: <Mail className="w-4 h-4" />,
+    icon: <Mail className="w-4 h-4" aria-hidden="true" />,
     label: 'Email',
     sublabel: 'masangcaykyle11@gmail.com',
     href: 'mailto:masangcaykyle11@gmail.com',
   },
   {
-    icon: <Github className="w-4 h-4" />,
+    icon: <Github className="w-4 h-4" aria-hidden="true" />,
     label: 'GitHub',
     sublabel: 'github.com/st4rboy1',
     href: 'https://github.com/st4rboy1',
   },
   {
-    icon: <Linkedin className="w-4 h-4" />,
+    icon: <Linkedin className="w-4 h-4" aria-hidden="true" />,
     label: 'LinkedIn',
     sublabel: 'in/kyle-masangcay',
     href: 'https://www.linkedin.com/in/kyle-masangcay-12a9923a7/',
   },
   {
-    icon: <Twitter className="w-4 h-4" />,
+    icon: <Twitter className="w-4 h-4" aria-hidden="true" />,
     label: 'X / Twitter',
     sublabel: '@kaayl_x',
     href: 'https://x.com/kaayl_x',
@@ -64,7 +64,7 @@ export function Contact() {
                     <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
                     Metro Manila, Philippines (GMT+8) · remote or on-site
                   </p>
-                  <p className="text-muted-foreground">Usually responds within 24–48 hours</p>
+                  <p className="text-muted-foreground">I usually respond within 24–48 hours</p>
                 </div>
               </div>
 

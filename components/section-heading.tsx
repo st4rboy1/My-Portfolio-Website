@@ -16,7 +16,9 @@ export function SectionHeading({ title, eyebrow, description, className }: Secti
           <div className="h-px flex-1 bg-border" aria-hidden="true" />
         </div>
       ) : null}
-      <h2 className="font-mono text-2xl md:text-4xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="font-mono text-2xl md:text-4xl font-semibold tracking-tight text-balance">
+        {title}
+      </h2>
       {description ? (
         <p className="text-sm md:text-base text-muted-foreground max-w-2xl leading-relaxed mt-3">
           {description}
