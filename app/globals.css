@@ -79,9 +79,26 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Native scrollbars, form controls, and the default canvas follow the
+       active theme. next-themes drives the class, so it is set per palette. */
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   ::selection {
     background: hsl(var(--primary));
