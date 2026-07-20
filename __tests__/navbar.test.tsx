@@ -24,6 +24,7 @@ jest.mock('framer-motion', () => ({
     },
   }),
   AnimatePresence: ({ children }: any) => children,
+  useReducedMotion: () => false,
 }))
 
 describe('Navbar Component', () => {
@@ -43,10 +44,15 @@ describe('Navbar Component', () => {
   it('marks the active section as current', () => {
     render(<Navbar activeSection="projects" />)
 
-    const projectButtons = screen.getAllByText('Projects')
-    const activeButton = projectButtons.find((element) => element.closest('button')?.getAttribute('aria-current') === 'page')
+    // Section navigation is anchors, not buttons — real links so they survive
+    // Cmd/middle-click.
+    const projectLinks = screen.getAllByRole('link', { name: 'Projects' })
 
-    expect(activeButton?.closest('button')).toHaveAttribute('aria-current', 'page')
+    expect(projectLinks.length).toBeGreaterThan(0)
+    projectLinks.forEach((link) => {
+      expect(link).toHaveAttribute('href', '#projects')
+      expect(link).toHaveAttribute('aria-current', 'page')
+    })
   })
 
   it('toggles the mobile menu button state', async () => {

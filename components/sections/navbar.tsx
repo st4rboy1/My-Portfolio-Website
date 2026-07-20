@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Menu, X, Moon, Sun, Download } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
@@ -20,6 +20,7 @@ const navItems = [
 export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const { theme, setTheme } = useTheme()
+  const shouldReduceMotion = useReducedMotion()
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -38,15 +39,19 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
   // instead of popping in and shifting the nav.
   const isDark = theme !== 'light'
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id)
-    element?.scrollIntoView({ behavior: 'smooth' })
-    setIsOpen(false)
+  // Section links are real anchors now, so the browser does the scrolling —
+  // `scroll-behavior: smooth` in globals.css, and it drops to an instant jump
+  // under prefers-reduced-motion. This only has to dismiss the mobile menu.
+  const closeMenu = () => setIsOpen(false)
+
+  const scrollToTop = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
   }
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-[padding,background-color,border-color] duration-300 ${
         scrolled
           ? 'py-3 bg-background/90 backdrop-blur-sm border-b border-border'
           : 'py-5 md:py-6 border-b border-transparent'
@@ -57,7 +62,7 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
       <div className="max-w-6xl mx-auto px-4 md:px-6 flex items-center justify-between">
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={scrollToTop}
           className="focus-ring font-mono text-base font-semibold tracking-tight"
           aria-label="Kyle Masangcay — scroll to top"
         >
@@ -67,10 +72,9 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-7">
           {navItems.map((item) => (
-            <button
-              type="button"
+            <a
               key={item.id}
-              onClick={() => scrollToSection(item.id)}
+              href={`#${item.id}`}
               className={`focus-ring font-mono text-sm transition-colors relative ${
                 activeSection === item.id
                   ? 'text-primary'
@@ -83,9 +87,10 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
                 <motion.span
                   layoutId="nav-underline"
                   className="absolute -bottom-1.5 left-0 right-0 h-px bg-primary"
+                  transition={shouldReduceMotion ? { duration: 0 } : undefined}
                 />
               ) : null}
-            </button>
+            </a>
           ))}
 
           {/* Download CV */}
@@ -94,7 +99,7 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
             download="Christian-Kyle-Masangcay-Resume.pdf"
             className="focus-ring inline-flex items-center gap-1.5 font-mono text-sm px-3 py-1.5 rounded-lg border border-border text-foreground hover:border-primary/60 hover:text-primary transition-colors"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             CV
           </a>
 
@@ -106,7 +111,11 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
             aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
             suppressHydrationWarning
           >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {isDark ? (
+              <Sun className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
         </div>
 
@@ -120,43 +129,50 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
           aria-controls="mobile-navigation-menu"
           aria-haspopup="menu"
         >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {isOpen ? (
+            <X className="w-6 h-6" aria-hidden="true" />
+          ) : (
+            <Menu className="w-6 h-6" aria-hidden="true" />
+          )}
         </button>
       </div>
 
       {/* Mobile Navigation */}
       <motion.div
         id="mobile-navigation-menu"
-        className="md:hidden absolute top-full left-0 right-0 mt-2 mx-4 rounded-lg overflow-hidden border border-border bg-background/95 backdrop-blur-sm"
-        initial={{ opacity: 0, y: -10 }}
+        className="md:hidden absolute top-full left-0 right-0 mt-2 mx-4 rounded-lg overflow-hidden overscroll-contain border border-border bg-background/95 backdrop-blur-sm"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: -10 }}
         animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
-        transition={{ duration: 0.2 }}
-        style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+        // `inert` (not just pointer-events) so the closed menu leaves the tab
+        // order — it is still in the DOM behind the collapsed panel.
+        inert={!isOpen}
         aria-hidden={!isOpen}
       >
         <div className="flex flex-col">
           {navItems.map((item) => (
-            <button
-              type="button"
+            <a
               key={item.id}
-              onClick={() => scrollToSection(item.id)}
-              className={`px-4 py-3 font-mono text-sm text-left transition-colors border-b border-border last:border-b-0 ${
+              href={`#${item.id}`}
+              onClick={closeMenu}
+              className={`focus-ring px-4 py-3 font-mono text-sm text-left transition-colors border-b border-border last:border-b-0 ${
                 activeSection === item.id
                   ? 'text-primary bg-card'
                   : 'text-muted-foreground hover:text-foreground hover:bg-card'
               }`}
+              aria-current={activeSection === item.id ? 'page' : undefined}
             >
               {item.label}
-            </button>
+            </a>
           ))}
 
           {/* Mobile Download CV */}
           <a
             href="/resume.pdf"
             download="Christian-Kyle-Masangcay-Resume.pdf"
-            className="px-4 py-3 font-mono text-sm text-left transition-colors border-t border-border flex items-center gap-2 text-primary hover:bg-card"
+            className="focus-ring px-4 py-3 font-mono text-sm text-left transition-colors border-t border-border flex items-center gap-2 text-primary hover:bg-card"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4" aria-hidden="true" />
             Download CV
           </a>
 
@@ -164,18 +180,18 @@ export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
           <button
             type="button"
             onClick={() => setTheme(isDark ? 'light' : 'dark')}
-            className="px-4 py-3 font-mono text-sm text-left transition-colors border-t border-border flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-card"
+            className="focus-ring px-4 py-3 font-mono text-sm text-left transition-colors border-t border-border flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-card"
             aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
             suppressHydrationWarning
           >
             {isDark ? (
               <>
-                <Sun className="w-4 h-4" />
+                <Sun className="w-4 h-4" aria-hidden="true" />
                 <span>Light mode</span>
               </>
             ) : (
               <>
-                <Moon className="w-4 h-4" />
+                <Moon className="w-4 h-4" aria-hidden="true" />
                 <span>Dark mode</span>
               </>
             )}
