@@ -1,10 +1,10 @@
 'use client'
 
 import React from 'react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const inputClasses =
-  'w-full px-4 py-3 rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-colors'
+  'w-full px-4 py-3 rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:border-transparent transition-colors'
 
 const emptyForm = { name: '', email: '', message: '' }
 
@@ -19,6 +19,26 @@ export function ContactForm() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  const isDirty = formData.name !== '' || formData.email !== '' || formData.message !== ''
+
+  // A half-written message is easy to lose to a stray back-navigation.
+  useEffect(() => {
+    if (!isDirty) return
+
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [isDirty])
+
+  // The server rejects for reasons no field can show (rate limit, mail down),
+  // so send focus to the message itself rather than a guessed field.
+  useEffect(() => {
+    if (error) {
+      errorRef.current?.focus()
+    }
+  }, [error])
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -86,7 +106,7 @@ export function ContactForm() {
           value={formData.name}
           onChange={handleChange}
           className={inputClasses}
-          placeholder="Your name"
+          placeholder="Jane Dela Cruz…"
         />
       </div>
 
@@ -100,10 +120,11 @@ export function ContactForm() {
           name="email"
           required
           autoComplete="email"
+          spellCheck={false}
           value={formData.email}
           onChange={handleChange}
           className={inputClasses}
-          placeholder="your@email.com"
+          placeholder="jane@example.com…"
         />
       </div>
 
@@ -119,7 +140,7 @@ export function ContactForm() {
           value={formData.message}
           onChange={handleChange}
           className={`${inputClasses} resize-none`}
-          placeholder="Tell me about the opportunity or project..."
+          placeholder="Tell me about the opportunity or project…"
         />
       </div>
 
@@ -128,11 +149,16 @@ export function ContactForm() {
         disabled={loading || submitted}
         className="focus-ring w-full px-6 py-3 rounded-lg bg-primary text-primary-foreground font-mono text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {loading ? 'Sending…' : submitted ? '✓ Message sent' : 'Send message'}
+        {loading ? 'Sending…' : submitted ? '✓ Message Sent' : 'Send Message'}
       </button>
 
       {error ? (
-        <div className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-sm" role="alert">
+        <div
+          ref={errorRef}
+          tabIndex={-1}
+          className="focus-ring p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-sm"
+          role="alert"
+        >
           {error}
         </div>
       ) : null}
