@@ -4,9 +4,9 @@ import Image from 'next/image'
 import dynamic from 'next/dynamic'
 import { ScrollReveal } from '@/components/animations/scroll-reveal'
 import { SectionHeading } from '@/components/section-heading'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Github, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Project } from '@/components/sections/project-dialog'
 
 const importProjectDialog = () => import('@/components/sections/project-dialog')
@@ -192,9 +192,66 @@ const moduleProjects: Project[] = [
   },
 ]
 
+const allProjects = [...projects, ...moduleProjects]
+
+const slugify = (title: string) =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+/**
+ * The query string owns what is open, so an opened project is a link someone
+ * can send and the back button closes the modal instead of leaving the page.
+ */
+function writeUrl(mutate: (params: URLSearchParams) => void, mode: 'push' | 'replace') {
+  const params = new URLSearchParams(window.location.search)
+  mutate(params)
+
+  const query = params.toString()
+  const url = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+
+  if (mode === 'push') {
+    window.history.pushState(null, '', url)
+  } else {
+    window.history.replaceState(null, '', url)
+  }
+}
+
 export function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [showModules, setShowModules] = useState(false)
+  const shouldReduceMotion = useReducedMotion()
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search)
+      const slug = params.get('project')
+
+      setSelectedProject(allProjects.find((project) => slugify(project.title) === slug) ?? null)
+      setShowModules(params.get('modules') === '1')
+    }
+
+    syncFromUrl()
+    window.addEventListener('popstate', syncFromUrl)
+    return () => window.removeEventListener('popstate', syncFromUrl)
+  }, [])
+
+  const openProject = (project: Project) => {
+    setSelectedProject(project)
+    writeUrl((params) => params.set('project', slugify(project.title)), 'push')
+  }
+
+  const closeProject = () => {
+    setSelectedProject(null)
+    writeUrl((params) => params.delete('project'), 'replace')
+  }
+
+  const toggleModules = () => {
+    const next = !showModules
+    setShowModules(next)
+    writeUrl(
+      (params) => (next ? params.set('modules', '1') : params.delete('modules')),
+      'replace'
+    )
+  }
 
   return (
     <section id="projects" className="py-20 md:py-28 px-4" style={{ scrollMarginTop: '80px' }}>
@@ -231,7 +288,7 @@ export function Projects() {
                       alt={`${project.title} screenshot`}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
                     />
                   </div>
 
@@ -242,7 +299,7 @@ export function Projects() {
                     <h3 className="font-mono text-xl md:text-2xl font-semibold mb-3 text-foreground">
                       <button
                         type="button"
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => openProject(project)}
                         className="focus-ring text-left after:absolute after:inset-0 after:content-['']"
                       >
                         {project.title}
@@ -262,12 +319,12 @@ export function Projects() {
                         aria-label={`View ${project.title} source code on GitHub`}
                         className="focus-ring relative z-10 inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline underline-offset-4"
                       >
-                        <Github className="w-4 h-4" />
+                        <Github className="w-4 h-4" aria-hidden="true" />
                         View code
                       </a>
                       <span className="font-mono text-sm text-muted-foreground flex items-center gap-1 group-hover:text-foreground transition-colors">
                         Full details
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
                       </span>
                     </div>
                   </div>
@@ -289,12 +346,16 @@ export function Projects() {
               </div>
               <button
                 type="button"
-                onClick={() => setShowModules(!showModules)}
+                onClick={toggleModules}
                 className="focus-ring font-mono text-sm text-primary hover:underline underline-offset-4 flex items-center gap-1 flex-shrink-0"
                 aria-expanded={showModules}
+                aria-controls="capstone-modules"
               >
-                {showModules ? 'Hide modules' : 'Show modules'}
-                <ChevronRight className={`w-4 h-4 transition-transform ${showModules ? 'rotate-90' : ''}`} />
+                {showModules ? 'Hide Modules' : 'Show Modules'}
+                <ChevronRight
+                  className={`w-4 h-4 transition-transform ${showModules ? 'rotate-90' : ''}`}
+                  aria-hidden="true"
+                />
               </button>
             </div>
 
@@ -302,18 +363,19 @@ export function Projects() {
               {moduleProjects.map((m) => m.title).join(' · ')}
             </p>
 
-            {showModules ? (
+            <div id="capstone-modules">
+              {showModules ? (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
                 className="grid md:grid-cols-2 gap-4 mt-6"
               >
                 {moduleProjects.map((project) => (
                   <button
                     type="button"
                     key={project.title}
-                    onClick={() => setSelectedProject(project)}
+                    onClick={() => openProject(project)}
                     onMouseEnter={importProjectDialog}
                     className="focus-ring text-left rounded-lg border border-border bg-background p-5 transition-colors hover:border-primary/50"
                   >
@@ -326,14 +388,15 @@ export function Projects() {
                   </button>
                 ))}
               </motion.div>
-            ) : null}
+              ) : null}
+            </div>
           </div>
         </ScrollReveal>
       </div>
 
       {/* Project Detail Modal */}
       {selectedProject ? (
-        <ProjectDialog project={selectedProject} onClose={() => setSelectedProject(null)} />
+        <ProjectDialog project={selectedProject} onClose={closeProject} />
       ) : null}
     </section>
   )
