@@ -1,32 +1,23 @@
 'use client'
 
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import { ScrollReveal } from '@/components/animations/scroll-reveal'
 import { SectionHeading } from '@/components/section-heading'
 import { motion } from 'framer-motion'
-import { ExternalLink, Github, ChevronRight } from 'lucide-react'
+import { Github, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import type { Project } from '@/components/sections/project-dialog'
 
-interface Project {
-  title: string
-  description: string
-  fullDescription?: string
-  features?: string[]
-  myRole?: string
-  tags: string[]
-  image: string
-  github: string
-  live: string
-  meta?: string
-  status?: string
-  isPartOfCapstone?: boolean
-}
+const importProjectDialog = () => import('@/components/sections/project-dialog')
+
+// The modal and its Radix primitives are fetched on demand. Hovering a card is
+// a reliable tell that a click is coming, so the chunk is usually already
+// warm by the time it is needed.
+const ProjectDialog = dynamic(
+  () => importProjectDialog().then((module) => module.ProjectDialog),
+  { ssr: false }
+)
 
 const GITHUB_REPO = 'https://github.com/st4rboy1'
 
@@ -221,8 +212,8 @@ export function Projects() {
           {projects.map((project) => (
             <ScrollReveal key={project.title} delay={0.05}>
               <article
-                onClick={() => setSelectedProject(project)}
-                className="group rounded-lg border border-border bg-card overflow-hidden cursor-pointer transition-colors hover:border-primary/50"
+                onMouseEnter={importProjectDialog}
+                className="group relative rounded-lg border border-border bg-card overflow-hidden transition-colors hover:border-primary/50"
               >
                 {/* Metadata row */}
                 <div className="flex items-center justify-between px-5 md:px-6 py-2.5 border-b border-border flex-wrap gap-2">
@@ -245,8 +236,17 @@ export function Projects() {
                   </div>
 
                   <div className="p-6 md:p-8 flex flex-col justify-center">
+                    {/* The button's ::after covers the whole card, so the card
+                        stays clickable without putting a handler on a div and
+                        without nesting the GitHub link inside a button. */}
                     <h3 className="font-mono text-xl md:text-2xl font-semibold mb-3 text-foreground">
-                      {project.title}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(project)}
+                        className="focus-ring text-left after:absolute after:inset-0 after:content-['']"
+                      >
+                        {project.title}
+                      </button>
                     </h3>
                     <p className="text-base text-muted-foreground mb-5 leading-relaxed">{project.description}</p>
 
@@ -259,9 +259,8 @@ export function Projects() {
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
                         aria-label={`View ${project.title} source code on GitHub`}
-                        className="focus-ring inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline underline-offset-4"
+                        className="focus-ring relative z-10 inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline underline-offset-4"
                       >
                         <Github className="w-4 h-4" />
                         View code
@@ -303,7 +302,7 @@ export function Projects() {
               {moduleProjects.map((m) => m.title).join(' · ')}
             </p>
 
-            {showModules && (
+            {showModules ? (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -315,6 +314,7 @@ export function Projects() {
                     type="button"
                     key={project.title}
                     onClick={() => setSelectedProject(project)}
+                    onMouseEnter={importProjectDialog}
                     className="focus-ring text-left rounded-lg border border-border bg-background p-5 transition-colors hover:border-primary/50"
                   >
                     <div className="flex items-center justify-between gap-3 mb-2.5">
@@ -326,103 +326,15 @@ export function Projects() {
                   </button>
                 ))}
               </motion.div>
-            )}
+            ) : null}
           </div>
         </ScrollReveal>
       </div>
 
       {/* Project Detail Modal */}
-      <Dialog open={!!selectedProject} onOpenChange={() => setSelectedProject(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          {selectedProject && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="font-mono text-2xl font-semibold">{selectedProject.title}</DialogTitle>
-                {selectedProject.isPartOfCapstone && (
-                  <p className="text-sm text-muted-foreground">Part of the Web-Based Enrollment System capstone</p>
-                )}
-              </DialogHeader>
-
-              <div className="space-y-6">
-                {selectedProject.image && (
-                  <div className="rounded-lg overflow-hidden h-64 relative border border-border">
-                    <Image
-                      src={selectedProject.image}
-                      alt={`${selectedProject.title} screenshot`}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <h3 className="record-label text-primary">Overview</h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {selectedProject.fullDescription || selectedProject.description}
-                  </p>
-                </div>
-
-                {selectedProject.myRole && (
-                  <div className="p-4 rounded-lg border border-border bg-card">
-                    <h3 className="record-label text-primary mb-2">My contribution</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{selectedProject.myRole}</p>
-                  </div>
-                )}
-
-                {selectedProject.features && selectedProject.features.length > 0 && (
-                  <div className="space-y-3">
-                    <h3 className="record-label text-primary">Key features</h3>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {selectedProject.features.map((feature, idx) => (
-                        <li key={idx} className="flex items-baseline gap-2.5">
-                          <span className="text-ok font-mono text-sm shrink-0" aria-hidden="true">✓</span>
-                          <span className="text-sm text-muted-foreground">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <h3 className="record-label text-primary">Technologies</h3>
-                  <p className="font-mono text-sm text-muted-foreground leading-relaxed">
-                    {selectedProject.tags.join(' · ')}
-                  </p>
-                </div>
-
-                <div className="flex gap-3 pt-2 flex-wrap">
-                  <a
-                    href={selectedProject.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`View ${selectedProject.title} on GitHub`}
-                    className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-mono text-sm font-medium"
-                  >
-                    <Github className="w-4 h-4" />
-                    View code on GitHub
-                  </a>
-                  {selectedProject.live ? (
-                    <a
-                      href={selectedProject.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Open live site for ${selectedProject.title}`}
-                      className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground hover:border-primary/60 hover:text-primary transition-colors font-mono text-sm font-medium"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Open live site
-                    </a>
-                  ) : (
-                    <p className="inline-flex items-center gap-2 px-5 py-2.5 font-mono text-sm text-muted-foreground">
-                      Internal system — no public demo
-                    </p>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      {selectedProject ? (
+        <ProjectDialog project={selectedProject} onClose={() => setSelectedProject(null)} />
+      ) : null}
     </section>
   )
 }
