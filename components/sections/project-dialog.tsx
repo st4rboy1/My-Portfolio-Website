@@ -5,6 +5,7 @@ import { ExternalLink, Github } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -36,12 +37,14 @@ interface ProjectDialogProps {
 export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto overscroll-contain">
         <DialogHeader>
           <DialogTitle className="font-mono text-2xl font-semibold">{project.title}</DialogTitle>
-          {project.isPartOfCapstone ? (
-            <p className="text-sm text-muted-foreground">Part of the Web-Based Enrollment System capstone</p>
-          ) : null}
+          <DialogDescription className="text-sm text-muted-foreground">
+            {project.isPartOfCapstone
+              ? 'Part of the Web-Based Enrollment System capstone'
+              : project.description}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
@@ -100,7 +103,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
               aria-label={`View ${project.title} on GitHub`}
               className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-mono text-sm font-medium"
             >
-              <Github className="w-4 h-4" />
+              <Github className="w-4 h-4" aria-hidden="true" />
               View code on GitHub
             </a>
             {project.live ? (
@@ -111,7 +114,7 @@ export function ProjectDialog({ project, onClose }: ProjectDialogProps) {
                 aria-label={`Open live site for ${project.title}`}
                 className="focus-ring inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground hover:border-primary/60 hover:text-primary transition-colors font-mono text-sm font-medium"
               >
-                <ExternalLink className="w-4 h-4" />
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
                 Open live site
               </a>
             ) : (
