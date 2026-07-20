@@ -1,5 +1,3 @@
-'use client'
-
 import { ScrollReveal } from '@/components/animations/scroll-reveal'
 import { SectionHeading } from '@/components/section-heading'
 
@@ -64,12 +62,12 @@ export function Experience() {
               <article className="grid md:grid-cols-[200px_1fr] gap-4 md:gap-10 py-10 border-b border-border">
                 <div>
                   <p className="font-mono text-sm text-muted-foreground">{exp.period}</p>
-                  {exp.current && (
+                  {exp.current ? (
                     <p className="font-mono text-xs text-primary mt-1.5 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" aria-hidden="true" />
                       current
                     </p>
-                  )}
+                  ) : null}
                 </div>
 
                 <div>

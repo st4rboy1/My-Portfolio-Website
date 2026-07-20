@@ -1,5 +1,3 @@
-'use client'
-
 import { ScrollReveal } from '@/components/animations/scroll-reveal'
 import { SectionHeading } from '@/components/section-heading'
 
@@ -115,7 +113,7 @@ export function About() {
                           <span className={item.production ? 'text-foreground/90' : 'text-muted-foreground'}>
                             {item.name}
                           </span>
-                          {item.production && <span className="sr-only">(used in production)</span>}
+                          {item.production ? <span className="sr-only">(used in production)</span> : null}
                         </li>
                       ))}
                     </ul>

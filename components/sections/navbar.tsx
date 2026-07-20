@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes'
 
 interface NavbarProps {
   activeSection: string
+  scrolled?: boolean
 }
 
 const navItems = [
@@ -16,15 +17,9 @@ const navItems = [
   { label: 'Contact', id: 'contact' },
 ]
 
-export function Navbar({ activeSection }: NavbarProps) {
+export function Navbar({ activeSection, scrolled = false }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -37,13 +32,11 @@ export function Navbar({ activeSection }: NavbarProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  // next-themes only resolves the stored theme after mount, so `theme` is
+  // undefined for the server render and the first client render alike. Falling
+  // back to dark keeps both in agreement — the toggle can render immediately
+  // instead of popping in and shifting the nav.
+  const isDark = theme !== 'light'
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id)
@@ -86,12 +79,12 @@ export function Navbar({ activeSection }: NavbarProps) {
               aria-current={activeSection === item.id ? 'page' : undefined}
             >
               {item.label}
-              {activeSection === item.id && (
+              {activeSection === item.id ? (
                 <motion.span
                   layoutId="nav-underline"
                   className="absolute -bottom-1.5 left-0 right-0 h-px bg-primary"
                 />
-              )}
+              ) : null}
             </button>
           ))}
 
@@ -106,16 +99,15 @@ export function Navbar({ activeSection }: NavbarProps) {
           </a>
 
           {/* Theme Toggle */}
-          {mounted && (
-            <button
-              type="button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="focus-ring p-2 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            className="focus-ring p-2 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+            suppressHydrationWarning
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
         </div>
 
         {/* Mobile Menu Button */}
@@ -169,26 +161,25 @@ export function Navbar({ activeSection }: NavbarProps) {
           </a>
 
           {/* Mobile Theme Toggle */}
-          {mounted && (
-            <button
-              type="button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="px-4 py-3 font-mono text-sm text-left transition-colors border-t border-border flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-card"
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4" />
-                  <span>Light mode</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4" />
-                  <span>Dark mode</span>
-                </>
-              )}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            className="px-4 py-3 font-mono text-sm text-left transition-colors border-t border-border flex items-center gap-2 text-muted-foreground hover:text-foreground hover:bg-card"
+            aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+            suppressHydrationWarning
+          >
+            {isDark ? (
+              <>
+                <Sun className="w-4 h-4" />
+                <span>Light mode</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4" />
+                <span>Dark mode</span>
+              </>
+            )}
+          </button>
         </div>
       </motion.div>
     </nav>
