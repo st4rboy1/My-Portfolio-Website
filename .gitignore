@@ -12,6 +12,7 @@ node_modules/
 .env.*
 !.env.example
 .env*.local
+.envrc
 .DS_Store
 
 # Testing and coverage
