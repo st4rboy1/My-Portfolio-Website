@@ -114,6 +114,7 @@ Baselines as of the last run — a change is verified when it does not regress t
 - **EmailJS secrets** come from env (`EMAILJS_*`, see `.env.example`). The route
   returns 503 rather than throwing when unset, so a missing key looks like a
   working form. Check env first when contact silently fails.
-- **Package manager is ambiguous.** `package-lock.json` is committed, but
-  `node_modules/` was installed by pnpm and `pnpm-lock.yaml` is untracked.
-  Ask before running installs or committing either lockfile.
+- **Package manager is pnpm.** `pnpm-lock.yaml` is the committed lockfile;
+  `package-lock.json` has been removed. `pnpm-workspace.yaml` pins
+  `allowBuilds` for `sharp` and `unrs-resolver` (native postinstall scripts) —
+  keep it in sync if new deps need build approval (`pnpm approve-builds`).
